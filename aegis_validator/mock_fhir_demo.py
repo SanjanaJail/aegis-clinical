@@ -1,3 +1,4 @@
+""" Full end to end 9 stages CLI demonstration """
 from multilingual_family_nlp_demo import MultilingualFamilyNLPDemo
 from outlier_gate import PatientOutlierGate
 import pandas as pd
