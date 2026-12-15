@@ -1,5 +1,5 @@
 class CanonicalUnitNormalizer:
-    """Enforces 100% canonical unit standardization across heterogeneous HL7 FHIR Observation streams."""
+    """This is to enforce 100% canonical unit standardization across heterogeneous HL7 FHIR Observation streams."""
 
     CONVERSION_RULES = {
         "wbc": {
@@ -11,11 +11,11 @@ class CanonicalUnitNormalizer:
         },
         "lactate": {
             "mmol/l": 1.0,
-            "mg/dl": 0.111,  # Converts mg/dL to canonical mmol/L
+            "mg/dl": 0.111,  
         },
         "creatinine": {
             "mg/dl": 1.0,
-            "umol/l": 0.0113,  # Converts umol/L to canonical mg/dL
+            "umol/l": 0.0113,  
         },
     }
 
