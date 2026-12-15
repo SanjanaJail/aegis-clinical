@@ -1,3 +1,4 @@
+""" Stage 4: Backward-looking trajectory engine"""
 import numpy as np
 import pandas as pd
 from typing import Dict
