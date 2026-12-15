@@ -1,4 +1,4 @@
-# Stage 1: 100%  FHIR unit normalization
+ """ Stage 1: 100%  FHIR unit normalization"""
 class CanonicalUnitNormalizer:
     """This is to enforce 100% canonical unit standardization across heterogeneous HL7 FHIR Observation streams."""
 
