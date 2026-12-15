@@ -1,37 +1,46 @@
 import numpy as np
-import pandas as pd
-from typing import Dict
+from typing import Dict, List, Tuple
 
-class TemporalTrajectoryEngine:
+class PatientOutlierGate:
     """
-    Extracts leak-free backward-looking 3h, 6h, and 12h rolling baselines,
-    volatility bounds, and first-derivative velocity slopes.
+    Deterministic physiological hard-bounds + patient-specific rolling Z-score
+    and multi-organ discordance filter.
     """
 
-    WINDOWS = [3, 6, 12]
+    HARD_BOUNDS = {
+        "wbc": (0.1, 400.0),        # x10^3/uL
+        "lactate": (0.1, 35.0),     # mmol/L
+        "creatinine": (0.1, 25.0),  # mg/dL
+    }
 
     @classmethod
-    def extract_biomarker_trajectory(cls, series: pd.Series) -> Dict[str, float]:
-        features = {"current": float(series.iloc[-1])}
+    def validate_observation(
+        cls, biomarker: str, value: float, history: List[float]
+    ) -> Tuple[bool, str, float]:
+        key = biomarker.lower()
+        low, high = cls.HARD_BOUNDS[key]
 
-        for w in cls.WINDOWS:
-            window_slice = series.iloc[-w:] if len(series) >= w else series
-            features[f"rolling_mean_{w}h"] = float(window_slice.mean())
-            features[f"rolling_max_{w}h"] = float(window_slice.max())
-            features[f"rolling_min_{w}h"] = float(window_slice.min())
+        # Gate 1: Physiological hard-bounds
+        if value is None or np.isnan(value) or value < low or value > high:
+            return False, f"REJECTED_ARTIFACT: {biomarker}={value} outside biological bounds [{low}, {high}]", 0.0
 
-            if len(window_slice) >= 2:
-                x = np.arange(len(window_slice))
-                slope = np.polyfit(x, window_slice.values, 1)[0]
-                pct_change = (window_slice.iloc[-1] - window_slice.iloc[0]) / (abs(window_slice.iloc[0]) + 1e-6)
-            else:
-                slope = 0.0
-                pct_change = 0.0
+        # Gate 2: Cold-Start (T=0) scarcity gating
+        if len(history) < 3:
+            return True, "COLD_START_LOW_CONFIDENCE: Insufficient longitudinal history (<3 points)", 0.25
 
-            features[f"slope_{w}h"] = round(float(slope), 4)
-            features[f"pct_change_{w}h"] = round(float(pct_change), 4)
+        # Gate 3: Patient-specific rolling Z-score check
+        mean = float(np.mean(history[-12:]))
+        std = float(np.std(history[-12:])) + 1e-6
+        z_score = abs((value - mean) / std)
 
-        features["trend_direction"] = (
-            1 if features["slope_3h"] > 0.05 else (-1 if features["slope_3h"] < -0.05 else 0)
-        )
-        return features
+        if z_score > 3.5:
+            return True, f"TRANSIENT_SPIKE_FLAGGED: Personalized Z-score={z_score:.2f} (verify trajectory floor)", 0.65
+
+        return True, "VALIDATED_NOMINAL", 0.95
+
+    @staticmethod
+    def check_organ_discordance(wbc: float, lactate: float, creatinine: float) -> str:
+        """Detects severe multi-organ contradiction (e.g., false-normal WBC during perfusion/renal crash)."""
+        if (7.0 <= wbc <= 11.0) and (lactate > 3.5 and creatinine > 2.2):
+            return "HIGH_UNCERTAINTY_DISCORDANCE: Normal WBC contradicts elevated Lactate/Creatinine — verify lab draw."
+        return "COHERENT"
