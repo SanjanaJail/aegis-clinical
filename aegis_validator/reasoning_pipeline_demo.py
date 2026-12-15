@@ -1,6 +1,5 @@
+""" Stage 5,6 & 7: Dual-fusion + Counterfactual XAI"""
 from typing import Dict, List
-
-
 class NeuroSymbolicReasoningSandbox:
   """
      Here we demonstrate AegisClinical's locked-math architecture:
