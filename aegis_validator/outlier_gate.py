@@ -1,3 +1,4 @@
+""" Stage 2 & 3: Patient-specific Z score, floor & T=0 gating"""
 import numpy as np
 from typing import Dict, List, Tuple
 
