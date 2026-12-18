@@ -1,14 +1,9 @@
+
+
 # AegisClinical AI 🛡️🏥
 **A Multi-Agent Clinical Reasoning Engine for Critical Care**
 
 > **Right treatment for the right patient at the right time.** An end-to-end, 100% offline Clinical Decision Support System (CDSS) engineered for real-time critical care—spanning **patient-specific autonomous data validation** over HL7 FHIR streams, **19-feature temporal trajectory prediction** (`0.988` ROC-AUC, 6h early warning), **SHAP & counterfactual clinical explainability**, **local FAISS evidence-grounded protocols**, and **multilingual, jargon-free family NLP**.
-
----
-
-### 🎥 Live Clinical Dashboard Walkthrough
-
-
-
 
 ---
 
