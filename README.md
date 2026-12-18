@@ -6,7 +6,9 @@
 ---
 
 ### 🎥 Live Clinical Dashboard Walkthrough
-*(Drag and drop your silent `.mp4` dashboard screen recording directly into this spot in GitHub's web editor—GitHub will auto-embed a native video player!)*
+
+
+
 
 ---
 
